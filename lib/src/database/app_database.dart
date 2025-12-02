@@ -23,21 +23,22 @@ class AppDatabase {
   }
 
   Future<void> _createDB(Database db, int version) async {
-    await Future.wait([
-      db.execute('''
+    final batch = db.batch();
+    batch
+      ..execute('''
       CREATE TABLE IF NOT EXISTS $settingsTableName (
         setting_key TEXT PRIMARY KEY,
         setting_value TEXT
       )
-    '''),
-      db.execute('''
+    ''')
+      ..execute('''
       CREATE TABLE IF NOT EXISTS $todosTableName(
         id TEXT PRIMARY KEY,
         title TEXT NOT NULL,
         is_completed INTEGER NOT NULL,
         due_date TEXT NOT NULL
       )
-    '''),
-    ]);
+    ''');
+    await batch.commit();
   }
 }
